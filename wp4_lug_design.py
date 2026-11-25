@@ -75,19 +75,11 @@ F_transferburn = np.array([0.29, 0.0, 0.0])
 F_micrometeoroid = np.array([0.0, 0.0, 23.0])
 F_actuation = np.array([7.46, 0.0, 3.71])
 
-# NOTE: these sums add loads from different mission phases (they never act together);
-# for information only - the design uses LOAD_CASES below.
-F_resultant = F_prelaunch + F_dynamiclaunch + F_transferburn + F_micrometeoroid + F_actuation
-print("Total resultant forces: ", F_resultant)
-
 M_prelaunch = np.array([0.0, 0.0, 707.3])
 M_dynamiclaunch = np.array([1274.02, 0.0, -4246.75])
 M_transferburn = np.array([0.0, 0.0, -0.5365])
 M_micrometeoroid = np.array([42.55, 44.75, 0.0])   # report Table 1.1: Mx = 42.55 (= 23 N x 1.85 m), My = 44.75
 M_actuation = np.array([9.72, 11.15, 41.26])
-
-M_resultant = M_prelaunch + M_dynamiclaunch + M_transferburn + M_micrometeoroid + M_actuation
-print("Total resultant moments [Nm]: ", M_resultant)
 
 INCLUDE_PRELAUNCH_IN_LAUNCH = False   # A4: QSL factors normally already include 1 g
 
