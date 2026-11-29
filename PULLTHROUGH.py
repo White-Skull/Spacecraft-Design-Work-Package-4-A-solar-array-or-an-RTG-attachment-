@@ -16,16 +16,16 @@ nf = len(coordinates)
 D2 = 0.006            # Fastener diameter [m]
 Dfi_2 = 0.006        # Inboard diameter, lug side
 Dfi_3 = 0.006        # Inboard diameter, wall side
-Dfo_2 = 0.012        # Outer head diameter
-Dfo_3 = 0.012        # Outer nut diameter
+Dfo_2 = 0.01        # Outer head diameter
+Dfo_3 = 0.01        # Outer nut diameter
 
 # Thicknesses (m)
 t2 = 0.004           # Lug backplate
-t3 = 0.003           # Spacecraft wall
+t3 = 0.012           # Spacecraft wall
 
 # Example material tensile yield strengths (Pa)
-sigma_y2 = 270e6
-sigma_y3 = 240e6
+sigma_y2 = 503e6
+sigma_y3 = 75e6
 
 x = coordinates[:, 0]
 z = coordinates[:, 1]
