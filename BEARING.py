@@ -1,139 +1,116 @@
 import numpy as np 
-import math 
 
-% 
-D_1 = 8 # test number, not real, to be corrected
-D_2 = 8 # test number, not real, to be corrected
-D_3 = 8# test number, not real, to be corrected
-D_4 = 8 # test number, not real, to be corrected
+class Bearing:
+    def __init__(self, number_of_fasteners, t, width, height, e_1, e_2, f_x, f_z, sigma_max):
+        self.n_f = number_of_fasteners
+        self.w = width
+        self.h = height 
+        self.e_1 = e_1
+        self.e_2 = e_2
+        self.f_x = f_x
+        self.f_z = f_z 
 
-W = 10 # test number, not real, to be corrected
-L = 20 # test number, not real, to be corrected
+        #max allowable stress for the material of the fastener
+        self.sigma_max = sigma_max
+        
+        #t_2
+        self.t = t 
 
-t_2 = 3 # test number, not real, to be corrected
-sigma_lug = 814000000 # test number, not real, to be corrected
-sigma_wall = 814000000 # test number, not real, to be corrected
+    def calculate_area(self):
+        diameters = []
+        for i in range(1, self.n_f + 1):
+            while True:
+                try:
+                    d = float(input(f"Diameter for fastener {i} of {self.n_f}: "))
+                except ValueError:
+                    print("Please enter a number, using '.' for decimals.")
+                    continue
+                if d <=0:
+                    print("Diameter must be bigger than zero.")
+                    continue
+                diameters.append(d)
+                break
 
-upper_right_z = W/2 - e1 
-upper_left_z = W/2 - e1 
-lower_right_z = -W/2 + e1
-lower_left_z = -W/2 + e1
+        self.fastener_diameters = np.array(diameters)
+        self.area = (self.fastener_diameters ** 2) * (np.pi/4)
+        return self.area, self.fastener_diameters
 
-upper_right_x = -L/2 + e2 
-upper_left_x = L/2 - e2 
-lower_right_x = -L/2 + e2
-lower_left_x = L/2 - e2
+    def position_matrix(self):  
+        if self.n_f % 2 == 0:
+            self.pos_matrix = np.zeros((3, self.n_f))
+            for f in range(self.n_f):
+                self.pos_matrix[0, f] = ((-1)**f) * ((self.w-2*self.e_2)/2)
+                self.pos_matrix[1, f] = 0
+                if f < 2: 
+                    self.pos_matrix[2, f] = ((self.h)/2 - self.e_1)
+                elif 2 <= f < 4: 
+                    self.pos_matrix[2, f] = -((self.h)/2 - self.e_1)
+                else:
+                    d_z = (self.h - 2 * self.e_1)/((self.n_f-2)/2)
+                    max_diameter = np.max(self.fastener_diameters)
+                    if d_z <= max_diameter or :
+                         raise ValueError(f"The fastener spacing is not enough.")
+                    else: 
+                        self.pos_matrix[2, f] = ((self.h)/2 - self.e_1) - int(f/2 - 1) * d_z
+                        
+        else:
+            return ValueError
+        
+        return self.pos_matrix
 
-A_1 = math.pi * D_1**2 /4 # left upper 
-A_2 = math.pi * D_2**2 /4 # Right upper 
-A_3 = math.pi * D_3**2 /4 # left lower
-A_4 = math.pi * D_4**2 /4 # right lower
+    #print(position_matrix(4, 10, 10, 0.1, 0.1))
 
-A_total = A_1 + A_2 + A_3 + A_3 
-
-x_cg = (A_1*upper_left_x + A_2*upper_right_x + A_3*lower_left_x + A_4*lower_right_x) / A_total
-z_cg = (A_1*upper_left_z + A_2*upper_right_z + A_3*lower_left_z + A_4*lower_right_z) / A_total
-
-
-print("TASK 4.5 RESULTS"/n)
-print(f"Total area = {A_total:.3f} mm^2")
-print(f"x_cg = {x_cg:.3f} mm")
-print(f"z_cg = {z_cg:.3f} mm")
-
-# starting 4.6 
-
-#acc forces and moments 
-F_x = 60 # test number, not real, to be corrected
-F_z = 60 # test number, not real, to be corrected
-
-#force position 
-x_force = 0.0 #test number, not real, to be corrected
-z_force = 0.0 #test number, not real, to be corrected
-
-fasteners_num = 4 
-
-F_cg = math.sqrt(F_x**2 + F_z**2) # in plane force/ resultant force 
-
-#positive is ccw 
-M_y = F_z(x_cg) - F_x(z_cg)
-
-F_cgx = F_x
-F_cgy = F_y
-
-F_inplane_x = F_cgx/fasteners_num 
-F_inplane_y = F_cgy/fasteners_num 
-
-r_1 = math.sqrt(upper_left_x**2+upper_left_z**2)
-r_2 = math.sqrt(upper_right_x**2+upper_right_z**2)
-r_3 = math.sqrt(lower_left_x**2+lower_left_z**2)
-r_4 = math.sqrt(lower_right_x**2+lower_right_z**2)
-
-F_inplane_M_1 = M_y*A_1*r_1/(A_1*r_1**2+A_2*r_2**2+A_3*r_3**2+A_4*r_4**2)
-F_inplane_M_2 = M_y*A_2*r_2/(A_1*r_1**2+A_2*r_2**2+A_3*r_3**2+A_4*r_4**2)
-F_inplane_M_3 = M_y*A_3*r_3/(A_1*r_1**2+A_2*r_2**2+A_3*r_3**2+A_4*r_4**2)
-F_inplane_M_4 = M_y*A_4*r_4/(A_1*r_1**2+A_2*r_2**2+A_3*r_3**2+A_4*r_4**2)
-
-# starting 4.7
-x_1 = upper_left_x
-x_2 = upper_right_x
-x_3 = lower_left_x
-x_4 = lower_right_x
-z_1 =upper_left_z
-z_2 =upper_right_z
-z_3 =lower_left_z
-z_4 =lower_right_z
+    # solving 4.5 using the position matrix
+    def determine_cg(self):
+        x_row = self.pos_matrix[0, :]
+        z_row = self.pos_matrix[2, :]
+        x_cg = (np.dot(x_row, self.area))/(np.sum(self.area))
+        z_cg = (np.dot(z_row, self.area))/(np.sum(self.area))
+        y_cg = 0 
+        self.cg_pos = np.array([x_cg, y_cg, z_cg])
+        return self.cg_pos
 
 
-F_M_x_1 = F_inplane_M_1*(x_1-x_cg)/r_1
-F_M_z_1 = F_inplane_M_1*(z_1-z_cg)/r_1
+    #solving 4.6 (calculating the forces that need to be resisted by the fasteners)
+    def calculate_forces(self):
+        f_cg = np.sqrt((self.f_x**2) + (self.f_z**2))
+        f_inplane_x = self.f_x/self.n_f
+        f_inplane_z = self.f_z/self.n_f
+        
+        moment_y = self.cg_pos[0] * self.f_z - self.f_x * self.cg_pos[2]
+        moment = np.array([0, moment_y, 0])
 
-F_M_x_2 = F_inplane_M_2*(x_2-x_cg)/r_2
-F_M_z_2 = F_inplane_M_2*(z_2-z_cg)/r_2
+        #determine the position vectors wrt the cg position
+        r_matrix = self.pos_matrix - self.cg_pos[:, np.newaxis]
 
-F_M_x_3 = F_inplane_M_3*(x_3-x_cg)/r_3
-F_M_z_3 = F_inplane_M_3*(z_3-z_cg)/r_3
+        #determine the cross-product of M and r, this gives us a force in xz plane
+        m_cross_r = np.cross(moment, r_matrix, axis = 0) #3xn
 
-F_M_x_4 = F_inplane_M_4*(x_4-x_cg)/r_4
-F_M_z_4 = F_inplane_M_4*(z_4-z_cg)/r_4
+        #then calculate the area moment of inertia
+        moment_of_inertia = np.sum((r_matrix ** 2) * self.area)
 
-P_1 = math.sqrt((F_inplane_x+F_M_x_1)**2+(F_inplane_z+F_M_z_1)**2)
-P_2 = math.sqrt((F_inplane_x+F_M_x_2)**2+(F_inplane_z+F_M_z_2)**2)
-P_3 = math.sqrt((F_inplane_x+F_M_x_3)**2+(F_inplane_z+F_M_z_3)**2)
-P_4 = math.sqrt((F_inplane_x+F_M_x_4)**2+(F_inplane_z+F_M_z_4)**2)
+        f_inplane_my = (m_cross_r * self.area)/moment_of_inertia
 
-bearing_stress_1 = P_1/(D_1*t_2)
-bearing_stress_2 = P_2/(D_2*t_2)
-bearing_stress_3 = P_3/(D_3*t_2)
-bearing_stress_4 = P_4/(D_4*t_2)
+        #based on the applied Fx and Fz determine a matrix to include f_inplanex and f_inplanez    
+        force_x_z = np.zeros_like(r_matrix)
+        force_x_z[0, :] = f_inplane_x
+        force_x_z[2, :] = f_inplane_z
+        
+        total_forces = f_inplane_my + force_x_z
 
-SF = 1.5 # test number, not real, to be corrected
-Fty=503 # in MPa
+        self.final_forces = np.zeros(self.n_f)
+        for i in range(self.n_f):
+            self.final_forces[i] = np.sqrt(total_forces[0][i]**2 + total_forces[1][i]**2 + total_forces[2][i]**2)
+        
+        return self.final_forces, f_cg, f_inplane_x, f_inplane_z, f_inplane_my
 
-MS_1 = Fty / (SF * bearing_stress_1) - 1
-MS_2 = Fty / (SF * bearing_stress_2) - 1
-MS_3 = Fty / (SF * bearing_stress_3) - 1
-MS_4 = Fty / (SF * bearing_stress_4) - 1
+    def calculate_bearing_stress(self):
+        P = self.final_forces
+        D = self.fastener_diameters
+        self.bearing_stress = P/(D*self.t)
+        margin = self.bearing_stress - self.sigma_max
+        for el in range(len(margin)):
+            if margin[el] < 0:
+                self.fastener_diameters[el]  
 
-
-print(f"Fastener 1: Bearing stress = {bearing_stress_1:.3f} MPa, MS = {MS_1:.3f}")
-print(f"Fastener 2: Bearing stress = {bearing_stress_2:.3f} MPa, MS = {MS_2:.3f}")
-print(f"Fastener 3: Bearing stress = {bearing_stress_3:.3f} MPa, MS = {MS_3:.3f}")
-print(f"Fastener 4: Bearing stress = {bearing_stress_4:.3f} MPa, MS = {MS_4:.3f}")
-
-# Determine whether each fastener passes
-print("\nBEARING FAILURE CHECK")
-
-print("Fastener 1:", "PASS" if MS_1 >= 0 else "FAIL")
-print("Fastener 2:", "PASS" if MS_2 >= 0 else "FAIL")
-print("Fastener 3:", "PASS" if MS_3 >= 0 else "FAIL")
-print("Fastener 4:", "PASS" if MS_4 >= 0 else "FAIL")
-
-# Find critical fastener
-MS_min = min(MS_1, MS_2, MS_3, MS_4)
-
-print(f"\nMinimum margin of safety = {MS_min:.3f}")
-
-if MS_min >= 0:
-    print("BACKPLATE PASSES BEARING CHECK, iterate to reduce thickness")
-else:
-    print("BACKPLATE FAILS BEARING CHECK, iteration needed")
+    def iterate(self):
