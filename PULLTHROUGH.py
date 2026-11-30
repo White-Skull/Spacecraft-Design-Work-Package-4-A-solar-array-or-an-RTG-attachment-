@@ -4,24 +4,37 @@ import numpy as np
 
 Fy = 688.67
 Mz = -4246.75
-load_factor = 1.0
+Mx = 1274.02
+load_factor = 1.5
+
+#backplate dimensions
+spacing = 0.012 
+edge_distance = 0.0094
+width = 0.0308
+t1 = 0.00375
+length_x = edge_distance * 4 + 0.031 + t1*2
+distance_lugs = 1.25
 
 coordinates = np.array ([
-    [-0.03475, -0.009],
-    [-0.03475, 0.009],
-    [0.03475, -0.009],
-    [0.03475, 0.009]])
+    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), -(0.5 * spacing)],
+    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), (0.5 * spacing)],
+    [((0.5* length_x) + distance_lugs/2 - edge_distance ), -(0.5 * spacing)],
+    [((0.5* length_x) + distance_lugs/2 - edge_distance ), (0.5 * spacing)],
+    [-((-0.5* length_x) + distance_lugs/2 + edge_distance ), -(0.5 * spacing)],
+    [-((-0.5* length_x) + distance_lugs/2 + edge_distance ), (0.5 * spacing)],
+    [((-0.5* length_x) + distance_lugs/2 + edge_distance ), -(0.5 * spacing)],
+    [((-0.5* length_x) + distance_lugs/2 + edge_distance ), (0.5 * spacing)]])
 nf = len(coordinates)
 
-D2 = 0.006            # Fastener diameter [m]
-Dfi_2 = 0.006        # Inboard diameter, lug side
-Dfi_3 = 0.006        # Inboard diameter, wall side
+D2 = 0.005            # Fastener diameter [m]
+Dfi_2 = 0.005        # Inboard diameter, lug side
+Dfi_3 = 0.005       # Inboard diameter, wall side
 Dfo_2 = 0.01        # Outer head diameter
 Dfo_3 = 0.01        # Outer nut diameter
 
 # Thicknesses (m)
-t2 = 0.004           # Lug backplate
-t3 = 0.012           # Spacecraft wall
+t2 = 0.008           # Lug backplate
+t3 = 0.024           # Spacecraft wall
 
 # Example material tensile yield strengths (Pa)
 sigma_y2 = 503e6
@@ -30,7 +43,7 @@ sigma_y3 = 75e6
 x = coordinates[:, 0]
 z = coordinates[:, 1]
 
-def calculate_axial_loads(Fy, Mz, x):
+def calculate_axial_loads(Fy, Mz, Mx, x, z):
 
     # All fasteners assumed same diameter
     A = np.pi * D2**2 / 4
@@ -38,19 +51,27 @@ def calculate_axial_loads(Fy, Mz, x):
     # Fastener group CG
     xcg = np.mean(x)
     dx = x - xcg
+    zcg = np.mean(z)
+    dz = z - zcg
 
     # Direct axial force, equation 4.6
     F_direct = np.full(nf, Fy / nf)
 
     # Moment contribution (bending about z-axis)
-    denominator = np.sum(dx**2)
+    denominatorx = np.sum(dx**2)
+    denominatorz = np.sum(dz**2)
 
-    if denominator <= 0:
+    if denominatorx <= 0:
         raise ValueError(
             "Fastener pattern cannot resist Mz"
-        )
+        )\
 
-    F_moment = Mz * dx / denominator
+    if denominatorz <= 0:
+            raise ValueError(
+                "Fastener pattern cannot resist Mx"
+            )
+
+    F_moment = Mz * dx / denominatorx + Mx * dz/denominatorz
     F_total = F_direct + F_moment
     return F_direct, F_moment, F_total
 
@@ -83,7 +104,7 @@ def pull_through(F_total, Dfi, Dfo, t, sigma_y, load_factor):
     MS[loaded] = tau_yield / tau[loaded] - 1
     return sigma_normal, tau, MS
 
-F_direct, F_moment, F_total = calculate_axial_loads(Fy, Mz, x)
+F_direct, F_moment, F_total = calculate_axial_loads(Fy, Mz,Mx, x, z)
 
 sig2, tau2, MS2 = pull_through(F_total, Dfi_2, Dfo_2, t2, sigma_y2, load_factor)
 sig3, tau3, MS3 = pull_through(F_total, Dfi_3, Dfo_3, t3, sigma_y3, load_factor)
@@ -95,4 +116,3 @@ for i in range(len(x)):
 
 print(f"\nMinimum lug MS : {np.min(MS2):.3f}  ->", "PASS" if np.all(MS2 >= 0) else "FAIL")
 print(f"Minimum wall MS: {np.min(MS3):.3f}  ->", "PASS" if np.all(MS3 >= 0) else "FAIL")
-
