@@ -65,7 +65,7 @@ ASSUMPTIONS (quote these IDs in the report, with result / validity / conservatis
       checks (not to the pin). Magnesium loses strength quickly above ~120 C, so the
       in-orbit strength_factor matters for this material at Mercury.
   A18 Minimum hole (pin) diameter D1 >= D_MIN. Without it the strength-only sweep runs
-      to the smallest pin in the grid; a hole/pin below ~6 mm is impractical for a
+      to the smallest pin in the grid; a hole/pin below ~10 mm is impractical for a
       ~39 kg panel hinge (handling, bushing/wear allowance, pin bending not checked - A15).
 """
 
@@ -134,11 +134,12 @@ FITTING = 1.15        # fitting factor (Bruhn notes: extra M.S. of 0.15 for fitt
 CHECK_ULTIMATE = True  # also require the ultimate Bruhn check (recommended)
 
 # --- Design space (grid sweep) --------------------------------------------------------
-D_RANGE = np.arange(3.0, 40.01, 0.5) * 1e-3     # pin / hole diameter D1 [m]
+D_MIN = 10.0e-3        # [m] minimum hole / pin diameter D1 (A18)
+D_RANGE = np.arange(D_MIN*1e3, 40.01, 0.5) * 1e-3     # pin / hole diameter D1 [m]
 T_RANGE = np.arange(1.0, 25.41, 0.25) * 1e-3    # flange thickness t1 [m] (<= 1 in, chart limit)
 E_D_MIN = 1.5         # minimum e/D you require (your earlier script used 1.5); Bruhn allows 0.5
 ED_RANGE = np.arange(E_D_MIN, 2.501, 0.02)          # e/D  (W/D = 2 e/D <= 5, chart limit)
-D_MIN = 10.0e-3        # [m] minimum hole / pin diameter D1 (A18)
+
 
 # --- Materials ------------------------------------------------------------------------
 # Typical room-temperature values (ASM/MatWeb). Replace with MMPDS A/B-basis values if
