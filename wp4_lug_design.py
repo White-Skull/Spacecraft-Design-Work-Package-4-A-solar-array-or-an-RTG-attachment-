@@ -57,8 +57,16 @@ ASSUMPTIONS (quote these IDs in the report, with result / validity / conservatis
   A14 The brief only requires the 10 % P out-of-plane load when Fx/Fz = 0; here the
       larger of the actual load and 10 % P is used (covers misalignment, conservative).
   A15 Pin shear yield strength F_sy = F_ty / sqrt(3) = 0.577 F_ty (von Mises, pure
-      shear); pin bending (Bruhn D1.14) is not checked.  ### non-relevant assumption ###
+      shear); pin bending (Bruhn D1.14) is not checked.
   A16 The two lugs must not overlap: D_LUGS >= 2 t1 + H_GAP (checked per design).
+  A17 Magnesium: Bruhn only covers AZ91C-T6 sand casting (K_t curve 7, K_tu curve 5).
+      Curve 3 (K_ty) is stated for aluminium and steel only, so for magnesium the lower
+      of curve 3 and curve 5 is used. A casting factor of 1.25 is applied to the lug
+      checks (not to the pin). Magnesium loses strength quickly above ~120 C, so the
+      in-orbit strength_factor matters for this material at Mercury.
+  A18 Minimum hole (pin) diameter D1 >= D_MIN. Without it the strength-only sweep runs
+      to the smallest pin in the grid; a hole/pin below ~6 mm is impractical for a
+      ~39 kg panel hinge (handling, bushing/wear allowance, pin bending not checked - A15).
 """
 
 import numpy as np
@@ -75,11 +83,19 @@ F_transferburn = np.array([0.29, 0.0, 0.0])
 F_micrometeoroid = np.array([0.0, 0.0, 23.0])
 F_actuation = np.array([7.46, 0.0, 3.71])
 
+# NOTE: these sums add loads from different mission phases (they never act together);
+# for information only - the design uses LOAD_CASES below.
+F_resultant = F_prelaunch + F_dynamiclaunch + F_transferburn + F_micrometeoroid + F_actuation
+print("Total resultant forces [N]: ", F_resultant)
+
 M_prelaunch = np.array([0.0, 0.0, 707.3])
 M_dynamiclaunch = np.array([1274.02, 0.0, -4246.75])
 M_transferburn = np.array([0.0, 0.0, -0.5365])
 M_micrometeoroid = np.array([42.55, 44.75, 0.0])   # report Table 1.1: Mx = 42.55 (= 23 N x 1.85 m), My = 44.75
 M_actuation = np.array([9.72, 11.15, 41.26])
+
+M_resultant = M_prelaunch + M_dynamiclaunch + M_transferburn + M_micrometeoroid + M_actuation
+print("Total resultant moments [Nm]: ", M_resultant)
 
 INCLUDE_PRELAUNCH_IN_LAUNCH = False   # A4: QSL factors normally already include 1 g
 
@@ -96,7 +112,7 @@ LOAD_CASES = [
     {"name": "in-orbit",
      "F": F_micrometeoroid + F_actuation,
      "M": M_micrometeoroid + M_actuation,
-     "strength_factor": 1.0},   ### TODO: reduce for Mercury orbit temperature (analyzed in 4.11) ###
+     "strength_factor": 1.0},   # TODO: knock-down for Mercury orbit temperature
 ]
 
 # --- Attachment configuration (from 4.2) ----------------------------------------
@@ -105,23 +121,24 @@ N_LUGS = 2            # report Table 2.2: two double lugs
 FLANGES_PER_LUG = 2   # double lug
 N_FLANGES = N_LUGS * FLANGES_PER_LUG
 H_GAP = 0.031         # [m] gap between the two flanges of one lug: 30 mm panel + 1 mm clearance (report 4.2)
-D_LUGS = 1.25        # [m] distance between the centres of the two lugs (couple arm) ### TODO: not in the report yet - fixed input, not optimised. Choose it in 4.2. ###                   
-L_ROOT_MIN = 0.10    # [m] hole centre to backplate (from your drawing); fixed input, A13 uses max(L, e) ### TODO: not in the report yet - fixed input, not optimised. ###
+D_LUGS = 1.25         # [m] distance between the centres of the two lugs (couple arm)
+                      #     NOT in the report yet - fixed input, not optimised. Choose it in 4.2.
+L_ROOT_MIN = 0.040    # [m] hole centre to backplate (from your drawing); fixed input, A13 uses max(L, e)
 
 # --- Safety factors -----------------------------------------------------------------
 # ECSS-E-ST-32-10 (metallic parts, verification by analysis only): FOSY 1.25, FOSU 2.0.
 # If the structure is qualified by test: FOSY 1.1, FOSU 1.25. Verify against the standard.
-FOS_Y = 1.25 ### TODO: justify safety factors in the report (ECSS-E-ST-32-10, metallic parts, verification by analysis only) ###
+FOS_Y = 1.25
 FOS_U = 2.0
 FITTING = 1.15        # fitting factor (Bruhn notes: extra M.S. of 0.15 for fittings)
 CHECK_ULTIMATE = True  # also require the ultimate Bruhn check (recommended)
 
 # --- Design space (grid sweep) --------------------------------------------------------
-D_RANGE = np.arange(6.0, 40.01, 0.5) * 1e-3     # pin / hole diameter D1 [m]
+D_RANGE = np.arange(3.0, 40.01, 0.5) * 1e-3     # pin / hole diameter D1 [m]
 T_RANGE = np.arange(1.0, 25.41, 0.25) * 1e-3    # flange thickness t1 [m] (<= 1 in, chart limit)
-E_D_MIN = 1.5       # minimum e/D you require; Bruhn allows 0.5 ### TODO: Validate physical constraints ###
-ED_RANGE = np.arange(E_D_MIN, 2.501, 0.02)          # e/D  (W/D = 2 e/D <= 5, chart limit)
-
+ED_RANGE = np.arange(0.60, 2.501, 0.02)          # e/D  (W/D = 2 e/D <= 5, chart limit)
+E_D_MIN = 1.5         # minimum e/D you require (your earlier script used 1.5); Bruhn allows 0.5
+D_MIN = 10.0e-3        # [m] minimum hole / pin diameter D1 (A18)
 
 # --- Materials ------------------------------------------------------------------------
 # Typical room-temperature values (ASM/MatWeb). Replace with MMPDS A/B-basis values if
@@ -142,6 +159,13 @@ MATERIALS = {
     "Steel 4130 (normalised)": dict(rho=7850, Fty=435e6, Ftu=670e6, aluminium=False,
                                     kt_curve=[(1.0*INCH, "1")],
                                     ktu_curve=[(1.0*INCH, "1")]),
+    # Only magnesium alloy in Bruhn's lug charts: AZ91C-T6 SAND CASTING (Tables D1.3/D1.4),
+    # typical values from makeitfrom.com (UTS 270 MPa, yield 130 MPa, 4 % elongation). A17.
+    "Mg AZ91C-T6 casting": dict(rho=1810, Fty=130e6, Ftu=270e6, aluminium=False,
+                                kt_curve=[(1.0*INCH, "7")],
+                                ktu_curve=[(1.0*INCH, "5")],
+                                kty_from_ktu=True,         # curve 3 is not stated for magnesium
+                                casting_factor=1.25),      # castings need an extra factor
 }
 
 # Pin material (Ti-6Al-4V annealed, typical)  ### TODO: replace with own pin material if different (check sources) ###
@@ -159,6 +183,7 @@ KT = {
     # conservative alternative if curve 2 is the branch that drops after W/D = 3.6 (A11):
     # "2": np.array([1.00, 0.98, 0.947, 0.909, 0.87, 0.845, 0.80, 0.71, 0.69]),
     "4": np.array([1.00, 0.955, 0.90, 0.848, 0.80, 0.765, 0.73, 0.71, 0.69]),
+    "7": np.array([0.67, 0.63, 0.59, 0.55, 0.505, 0.465, 0.425, 0.385, 0.345]),   # AZ91C-T6 / 356-T6 castings
 }
 
 # Fig D1.13 - K_br (axial, shear-bearing, ULTIMATE) vs e/D for D/t curves
@@ -202,7 +227,10 @@ KBRY_TABLE = np.array([
 KTU_X = np.round(np.arange(0.0, 1.401, 0.1), 2)
 KTU = {
     "1": np.array([0, .135, .292, .436, .571, .705, .832, .956, 1.07, 1.19, 1.298, 1.406, 1.506, 1.602, 1.683]),
+    "2": np.array([0, .135, .292, .436, .571, .705, .832, .956, 1.07, 1.19, 1.298, 1.406, 1.506, 1.575, 1.591]),
+    "4": np.array([0, .135, .292, .436, .571, .705, .832, .956, 1.045, 1.077, 1.094, 1.101, 1.108, 1.118, 1.148]),
     "3": np.array([0, .135, .26, .392, .51, .635, .74, .828, .91, .988, 1.059, 1.127, 1.194, 1.255, 1.305]),
+    "5": np.array([0, .135, .255, .385, .505, .595, .68, .77, .849, .923, .989, 1.046, 1.091, 1.12, 1.145]),  # castings
     "6": np.array([0, .135, .25, .38, .50, .585, .669, .756, .835, .907, .971, 1.028, 1.075, 1.11, 1.135]),
     "8": np.array([0, .135, .248, .364, .465, .57, .619, .657, .667, .68, .689, .696, .70, .70, .70]),
     "9": np.array([0, .135, .248, .36, .414, .455, .502, .539, .57, .594, .605, .62, .63, .636, .638]),
@@ -292,15 +320,19 @@ def evaluate(mat, D, t, eD, cases):
 
     valid = (tD >= 0.06) & (Dt <= 30) & (WD <= 5.0) & (WD >= 1.0) & (eD >= E_D_MIN - 1e-9)
     valid &= D_LUGS >= FLANGES_PER_LUG * t + H_GAP      # A16: lugs must not overlap
+    valid &= D >= D_MIN - 1e-12                          # A18: minimum hole diameter
 
     # --- efficiency factors ---
     Kt = by_thickness(mat["kt_curve"], t, k_t, WD)
     Kbry = k_bry(eD, tD)
     Kty = k_tu("3", X)
     Kbr = k_br(eD, Dt)
+    cf = mat.get("casting_factor", 1.0)            # A17: lug body only, not the pin
     if mat["aluminium"]:
         Kbr = np.where(t >= 0.5 * INCH, np.minimum(Kbr, 2.0), Kbr)   # Fig D1.13 note 3
     Ktu = by_thickness(mat["ktu_curve"], t, k_tu, X)
+    if mat.get("kty_from_ktu", False):
+        Kty = np.minimum(Kty, Ktu)                 # A17: lower of curve 3 and the material curve
     valid &= ~np.isnan(Kt) & ~np.isnan(Ktu)
 
     res = {"w": w, "L": L, "valid": valid,
@@ -318,10 +350,10 @@ def evaluate(mat, D, t, eD, cases):
         Pax_allow_y = np.minimum(Kt * Fty * A_t, Kbry * Fty * A_br)      # Eq 6 (A7) & Eq 8
         Ptr_allow_y = Kty * Fty * A_br                                   # Eq 11, curve 3
         ms["lug_yield"] = np.minimum(ms["lug_yield"], interaction_ms(
-            ky * fl["P_ax"] / Pax_allow_y, ky * fl["P_tr"] / Ptr_allow_y))
+            cf * ky * fl["P_ax"] / Pax_allow_y, cf * ky * fl["P_tr"] / Ptr_allow_y))
 
         # root of the flange: axial + in-plane bending + out-of-plane bending (A9)
-        sigma = ky * (fl["P_ax"] / (w * t)
+        sigma = cf * ky * (fl["P_ax"] / (w * t)
                       + 6 * fl["P_tr"] * L / (t * w**2)
                       + 6 * fl["P_oop"] * L / (w * t**2))
         ms["root_bending"] = np.minimum(ms["root_bending"], Fty / sigma - 1)
@@ -335,9 +367,10 @@ def evaluate(mat, D, t, eD, cases):
         Pax_allow_u = np.minimum(Kt * Ftu * A_t, Kbr * Ftu * A_br)       # Eq 6 & Eq 7
         Ptr_allow_u = Ktu * Ftu * A_br                                   # Eq 10
         ms["lug_ult"] = np.minimum(ms["lug_ult"], interaction_ms(
-            ku * fl["P_ax"] / Pax_allow_u, ku * fl["P_tr"] / Ptr_allow_u))
+            cf * ku * fl["P_ax"] / Pax_allow_u, cf * ku * fl["P_tr"] / Ptr_allow_u))
         tau_u = ku * fl["P"] / (np.pi * D**2 / 4)
         ms["pin_ult"] = np.minimum(ms["pin_ult"], PIN["Fsu"] / tau_u - 1)
+
     res["ms"] = ms
     res["below_curve10"] = Ktu < k_tu("10", X)   # Fig D1.15 note: check as cantilever
     res["factors"] = dict(Kt=Kt, Kbry=Kbry, Kty=Kty, Kbr=Kbr, Ktu=Ktu, X=X)
@@ -388,9 +421,6 @@ def run(verbose=True):
             below_curve10=bool(r["below_curve10"][i]))
 
     if verbose:
-        print("\n\n" + "=" * 42 + " RAW DATA " + "=" * 42)
-        print(results[name])
-        print("=" * 94)
         print("\nLightest feasible design per material (all margins >= 0):")
         hdr = (f"  {'material':25s}{'D1':>7s}{'t1':>7s}{'w':>7s}{'e/D':>6s}{'L':>6s}"
                f"{'mass':>8s}  {'MS: lug_y':>9s}{'lug_u':>7s}{'root':>7s}{'pin_y':>7s}{'pin_u':>7s}")
