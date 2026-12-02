@@ -14,7 +14,7 @@ W_MIN = 30.8                                 # lug width [mm]
 HEAD_FAC = 1.8                          # Dfo / D2 (no effect on the shear MS)
 MS_MIN = 0.0                            # raise to 0.05-0.1 for a bit more realism
 T_MIN_RATIO = 0.3                       # realism: t >= 0.3*D2 (stand-in until bearing is added)
-t2_list = np.arange(1.0, 9.01, 0.1) * 1e-3     # standard plate steps [m]
+t2_list = np.arange(2.0, 9.01, 0.1) * 1e-3     # standard plate steps [m]
 t3_list = np.arange(1, 3) * 12e-3
 
 
