@@ -32,7 +32,7 @@ def calculate_axial_loads(x, z):
     nf = len(x)
     dx, dz = x - x.mean(), z - z.mean()
     F_direct = np.full(nf, Fy / nf)
-    F_moment = Mz * dx / np.sum(dx**2) + Mx * dz / np.sum(dz**2)
+    F_moment = Mz * dx / np.sum(dx**2) - Mx * dz / np.sum(dz**2)
     return F_direct + F_moment
 
 
