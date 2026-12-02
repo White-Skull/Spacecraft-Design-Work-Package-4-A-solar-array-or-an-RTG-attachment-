@@ -104,15 +104,21 @@ def pull_through(F_total, Dfi, Dfo, t, sigma_y, load_factor):
     MS[loaded] = tau_yield / tau[loaded] - 1
     return sigma_normal, tau, MS
 
-F_direct, F_moment, F_total = calculate_axial_loads(Fy, Mz,Mx, x, z)
 
-sig2, tau2, MS2 = pull_through(F_total, Dfi_2, Dfo_2, t2, sigma_y2, load_factor)
-sig3, tau3, MS3 = pull_through(F_total, Dfi_3, Dfo_3, t3, sigma_y3, load_factor)
+def main():
+    F_direct, F_moment, F_total = calculate_axial_loads(Fy, Mz,Mx, x, z)
 
-print("Fastener | F_direct [N] | F_moment [N] | F_total [N] | tau lug [MPa] | tau wall [MPa] | MS lug | MS wall")
-for i in range(len(x)):
-    print(f"{i+1:8d} | {F_direct[i]:12.1f} | {F_moment[i]:12.1f} | {F_total[i]:11.1f} | "
-          f"{tau2[i]/1e6:13.2f} | {tau3[i]/1e6:14.2f} | {MS2[i]:6.2f} | {MS3[i]:7.2f}")
+    sig2, tau2, MS2 = pull_through(F_total, Dfi_2, Dfo_2, t2, sigma_y2, load_factor)
+    sig3, tau3, MS3 = pull_through(F_total, Dfi_3, Dfo_3, t3, sigma_y3, load_factor)
 
-print(f"\nMinimum lug MS : {np.min(MS2):.3f}  ->", "PASS" if np.all(MS2 >= 0) else "FAIL")
-print(f"Minimum wall MS: {np.min(MS3):.3f}  ->", "PASS" if np.all(MS3 >= 0) else "FAIL")
+    print("Fastener | F_direct [N] | F_moment [N] | F_total [N] | tau lug [MPa] | tau wall [MPa] | MS lug | MS wall")
+    for i in range(len(x)):
+        print(f"{i+1:8d} | {F_direct[i]:12.1f} | {F_moment[i]:12.1f} | {F_total[i]:11.1f} | "
+            f"{tau2[i]/1e6:13.2f} | {tau3[i]/1e6:14.2f} | {MS2[i]:6.2f} | {MS3[i]:7.2f}")
+
+    print(f"\nMinimum lug MS : {np.min(MS2):.3f}  ->", "PASS" if np.all(MS2 >= 0) else "FAIL")
+    print(f"Minimum wall MS: {np.min(MS3):.3f}  ->", "PASS" if np.all(MS3 >= 0) else "FAIL")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
