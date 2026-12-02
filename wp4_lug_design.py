@@ -20,7 +20,7 @@ Two versions of step 3/4 are evaluated:
   * ULTIMATE (Bruhn as written):       F_tu, K_br (Fig D1.13), K_tu (material curve),
             net section with K_t * F_tu           -> loads x FOS_U x FITTING
 
-Coordinate system (same as your 4.1 script):
+Coordinate system (same as 4.1):
   x = launch-vehicle axis (up +), y = solar-panel axis (outward +, normal to the wall),
   z = lateral.  The lug's axial direction is y.  The pin / hinge runs along HINGE_AXIS
   (x or z); the remaining axis is the in-plane transverse direction.
@@ -123,7 +123,7 @@ N_FLANGES = N_LUGS * FLANGES_PER_LUG
 H_GAP = 0.031         # [m] gap between the two flanges of one lug: 30 mm panel + 1 mm clearance (report 4.2)
 D_LUGS = 1.25         # [m] distance between the centres of the two lugs (couple arm)
                       #     NOT in the report yet - fixed input, not optimised. Choose it in 4.2.
-L_ROOT_MIN = 0.040    # [m] hole centre to backplate (from your drawing); fixed input, A13 uses max(L, e)
+L_ROOT_MIN = 0.040    # [m] hole centre to backplate ; fixed input, A13 uses max(L, e)
 
 # --- Safety factors -----------------------------------------------------------------
 # ECSS-E-ST-32-10 (metallic parts, verification by analysis only): FOSY 1.25, FOSU 2.0.
@@ -137,13 +137,12 @@ CHECK_ULTIMATE = True  # also require the ultimate Bruhn check (recommended)
 D_MIN = 10.0e-3        # [m] minimum hole / pin diameter D1 (A18)
 D_RANGE = np.arange(D_MIN*1e3, 40.01, 0.5) * 1e-3     # pin / hole diameter D1 [m]
 T_RANGE = np.arange(1.0, 25.41, 0.25) * 1e-3    # flange thickness t1 [m] (<= 1 in, chart limit)
-E_D_MIN = 1.5         # minimum e/D you require (your earlier script used 1.5); Bruhn allows 0.5
+E_D_MIN = 1.5         # minimum e/D you required; Bruhn allows 0.5
 ED_RANGE = np.arange(E_D_MIN, 2.501, 0.02)          # e/D  (W/D = 2 e/D <= 5, chart limit)
 
 
 # --- Materials ------------------------------------------------------------------------
-# Typical room-temperature values (ASM/MatWeb). Replace with MMPDS A/B-basis values if
-# your course requires design allowables.
+# Typical room-temperature values (ASM/MatWeb).
 # kt_curve / ktu_curve: list of (max plate thickness [m], Bruhn curve id) from
 # Table D1.3 (Fig D1.12) and Table D1.4 (Fig D1.15). None = no curve available.
 INCH = 25.4e-3
