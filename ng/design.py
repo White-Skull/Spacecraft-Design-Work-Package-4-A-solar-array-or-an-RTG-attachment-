@@ -63,7 +63,7 @@ class LugDesign:
     wall_thickness_mm: float = _in(10.0, "mm")
 
     # INPUTS: loads, environment, policy (applied at plate centre)
-    Fx_n: float = _in(800.0, "N")      # in-plane
+    Fx_n: float = _in(688.67, "N")      # in-plane
     Fy_n: float = _in(1000.0, "N")     # normal to wall (positive = pull-off)
     Fz_n: float = _in(1500.0, "N")     # in-plane
     Mx_nmm: float = _in(20_000.0, "N*mm")  # bending about x (out of plane)
