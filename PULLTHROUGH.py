@@ -16,18 +16,18 @@ length_x = edge_distance * 4 + 0.031 + t1*2
 distance_lugs = 1.25
 
 coordinates = np.array ([
-    [-(-(0.5* length_x) + distance_lugs/2 + edge_distance ), -(0. * spacing)],
-    [(-(0.5* length_x) + distance_lugs/2 + edge_distance ), (0. * spacing)],
-    [((0.5* length_x) + distance_lugs/2 - edge_distance ), -(0. * spacing)],
-    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), (0. * spacing)],
-    [-((-0.5* length_x) + distance_lugs/2 + edge_distance ), (spacing)],
-    [((-0.5* length_x) + distance_lugs/2 + edge_distance ), (spacing)],
-    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), (spacing)],
+   [((0.5* length_x) + distance_lugs/2 - edge_distance ), -(spacing)],
+    [((0.5* length_x) + distance_lugs/2 - edge_distance ), 0],
     [((0.5* length_x) + distance_lugs/2 - edge_distance ), (spacing)],
+    [((-0.5* length_x) + distance_lugs/2 + edge_distance ), (spacing)],
+    [-((-0.5* length_x) + distance_lugs/2 + edge_distance ), (spacing)],
+    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), (spacing)],
+    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), 0],
+    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), -(spacing)],
     [-((-0.5* length_x) + distance_lugs/2 + edge_distance ), -(spacing)],
     [((-0.5* length_x) + distance_lugs/2 + edge_distance ), -(spacing)],
-    [-((0.5* length_x) + distance_lugs/2 - edge_distance ), -(spacing)],
-    [((0.5* length_x) + distance_lugs/2 - edge_distance ), -(spacing)]])
+    [((-0.5* length_x) + distance_lugs/2 + edge_distance ), 0],
+    [-((-0.5* length_x) + distance_lugs/2 + edge_distance ), 0]])
 nf = len(coordinates)
 
 D2 = 0.006            # Fastener diameter [m]
@@ -75,7 +75,7 @@ def calculate_axial_loads(Fy, Mz, Mx, x, z):
                 "Fastener pattern cannot resist Mx"
             )
 
-    F_moment = Mz * dx / denominatorx + Mx * dz/denominatorz
+    F_moment = Mz * dx / denominatorx - Mx * dz/denominatorz
     F_total = F_direct + F_moment
     return F_direct, F_moment, F_total
 
@@ -116,7 +116,7 @@ sig3, tau3, MS3 = pull_through(F_total, Dfi_3, Dfo_3, t3, sigma_y3, load_factor)
 print("Fastener | F_direct [N] | F_moment [N] | F_total [N] | tau lug [MPa] | tau wall [MPa] | MS lug | MS wall")
 for i in range(len(x)):
     print(f"{i+1:8d} | {F_direct[i]:12.1f} | {F_moment[i]:12.1f} | {F_total[i]:11.1f} | "
-          f"{tau2[i]/1e6:13.2f} | {tau3[i]/1e6:14.2f} | {MS2[i]:6.2f} | {MS3[i]:7.2f}")
+          f"{tau2[i]/1e6:13.2f} | {tau3[i]/1e6:14.2f} | {MS2[i]:6.3f} | {MS3[i]:7.3f}")
 
 print(f"\nMinimum lug MS : {np.min(MS2):.3f}  ->", "PASS" if np.all(MS2 >= 0) else "FAIL")
 print(f"Minimum wall MS: {np.min(MS3):.3f}  ->", "PASS" if np.all(MS3 >= 0) else "FAIL")
