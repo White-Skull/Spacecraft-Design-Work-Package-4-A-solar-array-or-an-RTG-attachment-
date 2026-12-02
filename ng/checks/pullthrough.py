@@ -105,7 +105,7 @@ def run(d: LugDesign):
     Dfo_2 = Dfo_3 = d.bolt_head_diameter_mm * 0.001
 
     # Thicknesses (m)
-    t2 = d.lug_thickness_mm * 0.001
+    t2 = d.plate_thickness_mm * 0.001
     t3 = d.wall_thickness_mm * 0.001
 
     # Example material tensile yield strengths (Pa)

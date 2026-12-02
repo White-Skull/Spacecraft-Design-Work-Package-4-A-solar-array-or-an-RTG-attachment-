@@ -42,7 +42,7 @@ class LugDesign:
     lug_E_mpa: float = _in(71_700.0, "MPa")
     lug_cte: float = _in(23.4e-6, "1/K")
     lug_yield_mpa: float = _in(435.0, "MPa")
-    lug_thickness_mm: float = _in(6.0, "mm")
+    plate_thickness_mm: float = _in(6.0, "mm")
     plate_width_mm: float = _in(100.0, "mm")    # backing plate, x direction
     plate_height_mm: float = _in(100.0, "mm")   # backing plate, y direction
 
