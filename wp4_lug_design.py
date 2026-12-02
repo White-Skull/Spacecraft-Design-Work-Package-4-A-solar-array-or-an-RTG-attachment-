@@ -137,7 +137,7 @@ CHECK_ULTIMATE = True  # also require the ultimate Bruhn check (recommended)
 D_MIN = 10.0e-3        # [m] minimum hole / pin diameter D1 (A18)
 D_RANGE = np.arange(D_MIN*1e3, 40.01, 0.5) * 1e-3     # pin / hole diameter D1 [m]
 T_RANGE = np.arange(1.0, 25.41, 0.25) * 1e-3    # flange thickness t1 [m] (<= 1 in, chart limit)
-E_D_MIN = 1.5         # minimum e/D you required; Bruhn allows 0.5
+E_D_MIN = 1.5         # minimum e/D required; Bruhn allows 0.5
 ED_RANGE = np.arange(E_D_MIN, 2.501, 0.02)          # e/D  (W/D = 2 e/D <= 5, chart limit)
 
 
