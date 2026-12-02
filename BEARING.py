@@ -219,20 +219,20 @@ class Bearing:
 
 #checking if the code works as it should
 b = Bearing(
-    diameters=[0.003] * 4, 
-    t=0.003, 
-    width=0.027, 
-    height=0.027, 
-    e_1=0.012, 
-    e_2=0.012, 
+    diameters=[0.008] * 6, 
+    t=0.0062, 
+    width=0.1025, 
+    height=0.072, 
+    e_1=0.016, 
+    e_2=0.016, 
     f_x=2295.54, 
     f_z=688.67, 
-    sigma_br=320e6,
+    sigma_br=145e6,
     material = "metal",
     safety_factor=1.5
 )
 
-total_area, opt_diameters = b.iterate(d_start=0.0002, delta_d=0.5e-3, d_limit=0.02)
+total_area, opt_diameters = b.iterate(d_start=0.0005, delta_d=0.5e-7, d_limit=0.02)
 print("\n--- Iteration Sizing ---")
 print(f"Converged Fastener Diameter: {opt_diameters[0]*1000:.2f} mm")
 print(f"Total Fastener Cross-Sectional Area: {total_area:.6e} m²")
@@ -244,7 +244,7 @@ print("Center of Gravity (CG):", b.cg_pos)
 print("Final Fastener Forces (Pi):", b.final_forces)
 
 min_thickness = b.compute_min_t(sigma_allow_wall=280e6)
-wall_margins = b.wall_bearing_margin(t=0.004, sigma_allow_wall=300e6)
+wall_margins = b.wall_bearing_margin(t=0.012, sigma_allow_wall=130e6)
 print("\n--- Wall Checks ---")
 print(f"Minimum Required Wall Thickness: {min_thickness*1000:.3f} mm")
-print("Wall Bearing Margins of Safety (for t=4mm):", wall_margins)
+print("Wall Bearing Margins of Safety (for t=24mm):", wall_margins)
