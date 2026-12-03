@@ -62,8 +62,8 @@ class LugDesign:
 
     # INPUTS: spacecraft wall (not part of the design, but lives here)
     wall_material: str = _in("Carbon fiber composite sandwich w/ aluminium mesh")
-    wall_E_mpa_normal: float = _in(3_313.40, "MPa")
-    wall_E_mpa_in_plane: float = _in(150_000.0, "MPa")
+    wall_E_normal_mpa: float = _in(3_313.40, "MPa")
+    wall_E_in_plane_mpa: float = _in(150_000.0, "MPa")
     wall_cte_normal: float = _in(15.0e-6, "1/K")
     wall_cte_in_plane: float = _in(0.7e-6, "1/K")
     wall_yield_mpa: float = _in(240.0, "MPa")

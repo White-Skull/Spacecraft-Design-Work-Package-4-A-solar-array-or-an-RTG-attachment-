@@ -6,7 +6,7 @@ from design import LugDesign
 
 
 def normal_loads(d: LugDesign):
-    E_wall_normal = d.wall_E_mpa_normal * 1e6
+    E_wall_normal = d.wall_E_normal_mpa * 1e6
     E_lug = d.lug_E_mpa * 1e6
     E_b = d.bolt_E_mpa * 1e6
     Dfo = d.bolt_head_diameter_mm * 1e-3
