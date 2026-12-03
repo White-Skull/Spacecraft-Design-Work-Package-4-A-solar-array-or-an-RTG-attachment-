@@ -13,13 +13,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from checks import CHECKS          # noqa: E402
+import bearing                     # noqa: E402
+import geometry                    # noqa: E402
+import pullthrough                 # noqa: E402
+import score                       # noqa: E402
+import thermal_loads               # noqa: E402
 from loaders import load_csv, load_python  # noqa: E402
 
 
 def evaluate(d):
-    for check in CHECKS:
-        check(d)
+    """Run every check on d. Each run(d) reads d and writes its results back.
+
+    Order matters: later checks use intermediates written by earlier ones.
+    """
+    geometry.run(d)       # basic derived geometry (areas, bolt-pattern sums, mass)
+    thermal_loads.run(d)  # thermal bolt loads, consumed by bearing
+    bearing.run(d)        # bearing in lug and wall, bolt shear
+    pullthrough.run(d)    # axial bolt loads, head pull-through, bolt tension
+    score.run(d)          # figure of merit (last)
     return d
 
 

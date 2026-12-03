@@ -4,11 +4,6 @@ import sys
 import math
 import numpy as np
 
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-sys.path.append(str(Path(__file__).resolve().parent.parent))
-
 from design import LugDesign
 
 
