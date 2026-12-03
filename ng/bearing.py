@@ -11,7 +11,7 @@ def _ms(allowable, applied, sf):
 
 
 def run(d: LugDesign):
-    n = d.n_bolts
+    n = d.bolts_per_lug
     if n > 4:
         # TODO: we need to distribute these bolts...
         pass

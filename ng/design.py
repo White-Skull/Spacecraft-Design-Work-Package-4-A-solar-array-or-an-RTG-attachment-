@@ -56,7 +56,7 @@ class LugDesign:
 
     # INPUTS: lug and bolt placement 
     dist_between_lugs_mm: float = _in(1250, "mm")  # distance between the centers
-    n_bolts: int = _in(4)                       # number of bolts in each of the two lugs
+    bolts_per_lug: int = _in(4)                       # number of bolts in each of the two lugs
     bolt_spacing_x_mm: float = _in(62.5, "mm")
     bolt_spacing_y_mm: float = _in(13, "mm")
 
