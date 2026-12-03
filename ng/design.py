@@ -61,11 +61,13 @@ class LugDesign:
     bolt_spacing_y_mm: float = _in(13, "mm")
 
     # INPUTS: spacecraft wall (not part of the design, but lives here)
-    wall_material: str = _in("Al 6061-T6 facesheet")
-    wall_E_mpa: float = _in(68_900.0, "MPa")
-    wall_cte: float = _in(23.6e-6, "1/K")
+    wall_material: str = _in("Carbon fiber composite sandwich w/ aluminium mesh")
+    wall_E_mpa_normal: float = _in(3_313.40, "MPa")
+    wall_E_mpa_in_plane: float = _in(150_000.0, "MPa")
+    wall_cte_normal: float = _in(15.0e-6, "1/K")
+    wall_cte_in_plane: float = _in(0.7e-6, "1/K")
     wall_yield_mpa: float = _in(240.0, "MPa")
-    wall_thickness_mm: float = _in(10.0, "mm")
+    wall_thickness_mm: float = _in(24.0, "mm")
 
     # INPUTS: loads, environment, policy (applied at plate centre)
     Fx_n: float = _in(688.67, "N")      # in-plane
