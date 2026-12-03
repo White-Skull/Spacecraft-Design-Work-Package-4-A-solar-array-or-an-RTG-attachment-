@@ -4,6 +4,7 @@
 import math
 from design import LugDesign
 
+normal_stress_safety_margin = 1.5
 
 def normal_loads(d: LugDesign):
     E_wall_normal = d.wall_E_normal_mpa * 1e6
@@ -12,6 +13,7 @@ def normal_loads(d: LugDesign):
     Dfo = d.bolt_head_diameter_mm * 1e-3
     Dfi = d.bolt_diameter_mm * 1e-3
     t = (d.wall_thickness_mm * 1e-3) + (d.plate_thickness_mm * 1e-3)
+    bolt_yield_stress = d.bolt_yield_mpa * 1e6
 
     A = math.pi * Dfi**2 / 4
     delta_b = t / (E_b * A)
@@ -28,6 +30,13 @@ def normal_loads(d: LugDesign):
     F_delta_T_lug_max = (d.lug_cte - d.bolt_cte) * (d.temp_max_k - d.temp_ref_k) * E_b * A * (1 - phi_lug)
     F_delta_T_lug_min = (d.lug_cte - d.bolt_cte) * (d.temp_min_k - d.temp_ref_k) * E_b * A * (1 - phi_lug)
 
+    # Take the highest positive (tensile) stress produced by either "all wall" or "all lug" model
+    # Note, we are not considering compressive stress due to geometry: if the wall contracts more than the bolt,
+    # the connection will get loose but the bolt will not be stressed
+    F_highest = max(F_delta_T_wall_max, F_delta_T_wall_max, F_delta_T_lug_max, F_delta_T_lug_min)
+    highest_stress = F_highest/A
+    bolt_stress_margin = bolt_yield_stress / highest_stress 
+    passed = bolt_stress_margin >= normal_stress_safety_margin
 
     print(f"=== Thermal loads (normal, per bolt) ===")
     print(f"delta_b: {delta_b:.3e}")
@@ -38,11 +47,14 @@ def normal_loads(d: LugDesign):
 
     print(f"F_delta_T_wall_max: {F_delta_T_wall_max:.2f}")
     print(f"F_delta_T_wall_min: {F_delta_T_wall_min:.2f}")
-
     print(f"F_delta_T_lug_max: {F_delta_T_lug_max:.2f}")
     print(f"F_delta_T_lug_min: {F_delta_T_lug_min:.2f}")
+    print(f"F_lug_highest: {F_highest:.2f}")
+
+    print(f"highest_stress: {highest_stress:.2f} ({bolt_stress_margin:.2f}x margin) - {"PASS" if passed else "FAIL"}")
     print()
 
+    d.set_flag("normal_bolt_stress", passed)
 
 def run(d: LugDesign):
     normal_loads(d)
