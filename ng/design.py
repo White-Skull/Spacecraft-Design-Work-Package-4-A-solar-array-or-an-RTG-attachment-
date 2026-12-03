@@ -53,7 +53,12 @@ class LugDesign:
     bolt_yield_mpa: float = _in(590.0, "MPa")
     bolt_diameter_mm: float = _in(6.0, "mm")
     bolt_head_diameter_mm: float = _in(10.0, "mm")
-    n_bolts: int = _mid(4)
+
+    # INPUTS: lug and bolt placement 
+    dist_between_lugs_mm: float = _in(1250, "mm")  # distance between the centers
+    n_bolts: int = _in(4)                       # number of bolts in each of the two lugs
+    bolt_spacing_x_mm: float = _in(62.5, "mm")
+    bolt_spacing_y_mm: float = _in(13, "mm")
 
     # INPUTS: spacecraft wall (not part of the design, but lives here)
     wall_material: str = _in("Al 6061-T6 facesheet")
@@ -70,9 +75,9 @@ class LugDesign:
     My_nmm: float = _in(15_000.0, "N*mm")  # bending about y (out of plane)
     Mz_nmm: float = _in(10_000.0, "N*mm")  # torsion (in plane)
     ####################
-    temp_min_c: float = _in(-120.0, "degC")
-    temp_max_c: float = _in(110.0, "degC")
-    temp_assembly_c: float = _in(15.0, "degC")
+    temp_ref_k: float = _in(288.15, "K")    # 15 C "in assembly hall in Delft"
+    temp_max_k: float = _in(338.15, "K")    # WP2, page 25, table 2.20: active+passive
+    temp_min_k: float = _in(243.14, "K")    # WP2, page 25, table 2.20: active+passive
     # safety_factor: float = _in(1.5)
 
     # ------------------------------------------------------------------
