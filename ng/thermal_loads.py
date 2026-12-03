@@ -13,22 +13,35 @@ def normal_loads(d: LugDesign):
     Dfi = d.bolt_diameter_mm * 1e-3
     t = (d.wall_thickness_mm * 1e-3) + (d.plate_thickness_mm * 1e-3)
 
-    A_m2 = math.pi * Dfi**2 / 4
-    delta_b = t / (E_b * A_m2)
+    A = math.pi * Dfi**2 / 4
+    delta_b = t / (E_b * A)
 
-    # assuming the entire thickness is wall
+    # assuming the entire thickness is wall, then assuming it's all lug
     delta_a_wall = 4 * t / (E_wall_normal * math.pi * (Dfo**2 - Dfi**2))
     delta_a_lug = 4 * t / (E_lug * math.pi * (Dfo**2 - Dfi**2))
-
-
     phi_wall = delta_a_wall / (delta_a_wall + delta_b)
     phi_lug = delta_a_lug / (delta_a_lug + delta_b)
 
-    print(f"delta_b: {delta_b}")
-    print(f"delta_a_wall: {delta_a_wall}")
-    print(f"delta_a_lug: {delta_a_lug}")
-    print(f"phi_wall: {phi_wall}")
-    print(f"phi_lug: {phi_lug}")
+    F_delta_T_wall_max = (d.wall_cte_normal - d.bolt_cte) * (d.temp_max_k - d.temp_ref_k) * E_b * A * (1 - phi_wall)
+    F_delta_T_wall_min = (d.wall_cte_normal - d.bolt_cte) * (d.temp_min_k - d.temp_ref_k) * E_b * A * (1 - phi_wall)
+
+    F_delta_T_lug_max = (d.lug_cte - d.bolt_cte) * (d.temp_max_k - d.temp_ref_k) * E_b * A * (1 - phi_lug)
+    F_delta_T_lug_min = (d.lug_cte - d.bolt_cte) * (d.temp_min_k - d.temp_ref_k) * E_b * A * (1 - phi_lug)
+
+
+    print(f"=== Thermal loads (normal, per bolt) ===")
+    print(f"delta_b: {delta_b:.3e}")
+    print(f"delta_a_wall: {delta_a_wall:.3e}")
+    print(f"delta_a_lug: {delta_a_lug:.3e}")
+    print(f"phi_wall: {phi_wall:.4f}")
+    print(f"phi_lug: {phi_lug:.4f}")
+
+    print(f"F_delta_T_wall_max: {F_delta_T_wall_max:.2f}")
+    print(f"F_delta_T_wall_min: {F_delta_T_wall_min:.2f}")
+
+    print(f"F_delta_T_lug_max: {F_delta_T_lug_max:.2f}")
+    print(f"F_delta_T_lug_min: {F_delta_T_lug_min:.2f}")
+    print()
 
 
 def run(d: LugDesign):
