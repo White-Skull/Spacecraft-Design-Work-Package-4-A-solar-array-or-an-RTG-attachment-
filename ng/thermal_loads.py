@@ -56,6 +56,40 @@ def normal_loads(d: LugDesign):
 
     d.set_flag("normal_bolt_stress", passed)
 
+
+def in_plane_loads(d: LugDesign):
+    plate_thickness = d.plate_thickness_mm * 1e-3
+    plate_width = d.plate_width_mm * 1e-3
+    plate_height = d.plate_height_mm * 1e-3
+    E_plate = d.lug_E_mpa * 1e6
+
+    A_vertical = plate_thickness * plate_height
+    A_horizontal = plate_thickness * plate_width
+
+    # Horizontal load is shared by 2 or more bolts (depending on design).
+    # Vertical loads is always shared by 2 bots (highest or lowest row). Intermediate bolts (if any) carry no load
+    F_x_max = E_plate * A_vertical * (d.wall_cte_in_plane - d.lug_cte) * (d.temp_max_k - d.temp_ref_k) / (d.bolts_per_lug / 2)
+    F_x_min = E_plate * A_vertical * (d.wall_cte_in_plane - d.lug_cte) * (d.temp_min_k - d.temp_ref_k) / (d.bolts_per_lug / 2)
+    F_y_max = E_plate * A_horizontal * (d.wall_cte_in_plane - d.lug_cte) * (d.temp_max_k - d.temp_ref_k) / 2
+    F_y_min = E_plate * A_horizontal * (d.wall_cte_in_plane - d.lug_cte) * (d.temp_min_k - d.temp_ref_k) / 2
+
+    print(f"=== In-plane thermal loads, per bolt ===")
+    print(f"A_vertical: {A_vertical:.2e}")
+    print(f"A_horizontal: {A_horizontal:.2e}")
+    print(f"F_x_max: {F_x_max:.2f}")
+    print(f"F_x_min: {F_x_min:.2f}")
+    print(f"F_y_max: {F_y_max:.2f}")
+    print(f"F_y_min: {F_y_min:.2f}")
+    print()
+
+    # save the outputs
+    d.thermal_F_x_max = F_x_max
+    d.thermal_F_x_min = F_x_min
+    d.thermal_F_y_max = F_y_max
+    d.thermal_F_y_min = F_y_min
+
+
 def run(d: LugDesign):
     normal_loads(d)
+    in_plane_loads(d)
     pass

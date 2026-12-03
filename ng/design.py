@@ -8,6 +8,7 @@ inputs first, then intermediates, then outputs last.
 """
 from __future__ import annotations
 
+import math
 import copy
 from dataclasses import dataclass, field, fields
 
@@ -42,9 +43,9 @@ class LugDesign:
     lug_E_mpa: float = _in(71_700.0, "MPa")
     lug_cte: float = _in(23.4e-6, "1/K")
     lug_yield_mpa: float = _in(435.0, "MPa")
-    plate_thickness_mm: float = _in(6.0, "mm")
-    plate_width_mm: float = _in(100.0, "mm")    # backing plate, x direction
-    plate_height_mm: float = _in(100.0, "mm")   # backing plate, y direction
+    plate_thickness_mm: float = _in(4.0, "mm")
+    plate_width_mm: float = _in(86.5, "mm")
+    plate_height_mm: float = _in(50.0, "mm")
 
     # INPUTS: fixtures (bolts)
     bolt_material: str = _in("A286")
@@ -56,7 +57,7 @@ class LugDesign:
 
     # INPUTS: lug and bolt placement 
     dist_between_lugs_mm: float = _in(1250, "mm")  # distance between the centers
-    bolts_per_lug: int = _in(4)                       # number of bolts in each of the two lugs
+    bolts_per_lug: int = _in(6)                    # number of bolts in each of the two lugs
     bolt_spacing_x_mm: float = _in(62.5, "mm")
     bolt_spacing_y_mm: float = _in(13, "mm")
 
@@ -85,8 +86,12 @@ class LugDesign:
     # ------------------------------------------------------------------
     # INTERMEDIATE VALUES (filled in by the checks)
     # ------------------------------------------------------------------
-    bolt_area_tensile_mm2: float = _mid(0.0, "mm2")   # TODO effective area for axial stress checks
-    lug_mass_g: float = _mid(0.0, "g")      # TODO - can be used for scoring
+    bolt_area_tensile_mm2: float = _mid(math.nan, "mm2")   # TODO effective area for axial stress checks
+    lug_mass_g: float = _mid(math.nan, "g")      # TODO - can be used for scoring
+    thermal_F_x_max: float = _mid(math.nan, "N")
+    thermal_F_x_min: float = _mid(math.nan, "N")
+    thermal_F_y_max: float = _mid(math.nan, "N")
+    thermal_F_y_min: float = _mid(math.nan, "N")
 
     # ------------------------------------------------------------------
     # OUTPUTS (last)
